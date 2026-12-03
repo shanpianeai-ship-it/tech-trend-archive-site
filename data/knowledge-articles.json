@@ -1,5 +1,18 @@
 [
   {
+    "slug": "2026-12-03-ERP運用-本番への変更は戻し方を先に書いてから入れる-69a73f4681",
+    "title": "本番への変更は戻し方を先に書いてから入れる",
+    "created": "2026-12-03",
+    "summary": "本番への変更で不具合が出たとき、急いで上から直しを重ねると、正常だった状態から遠ざかる。Googleの記事「SRE at Google: Reliable releases and rollbacks」をもとに、出す前に戻し方を決めておくこと、戻し方を問題のないときに試すこと、戻せない変更を分けて出すことを、業務システムの変更管理に置き換えて整理します。",
+    "excerpt": "本番への変更で不具合が出たとき、急いで上から直しを重ねると、正常だった状態から遠ざかる。Googleの記事「SRE at Google: Reliable releases and rollbacks」をもとに、出す前に戻し方を決めておくこと、戻し方を問題のないときに試すこと、戻せない変更を分けて出すことを、業務システムの変更管理に置き換えて整理します。",
+    "sources": [
+      "https://cloud.google.com/blog/products/gcp/reliable-releases-and-rollbacks-cre-life-lessons/"
+    ],
+    "publication_id": "69a73f46816251a8c3ec",
+    "category": "ERP運用",
+    "url": "knowledge/articles/2026-12-03-ERP運用-本番への変更は戻し方を先に書いてから入れる-69a73f4681.html"
+  },
+  {
     "slug": "2026-11-26-ERP運用-証明書の期限切れは持ち主を書いた台帳で防ぐ-f04264f3de",
     "title": "証明書の期限切れは持ち主を書いた台帳で防ぐ",
     "created": "2026-11-26",

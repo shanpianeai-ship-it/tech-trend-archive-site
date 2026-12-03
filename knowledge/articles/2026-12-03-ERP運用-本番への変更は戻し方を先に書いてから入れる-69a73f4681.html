@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="本番への変更で不具合が出たとき、急いで上から直しを重ねると、正常だった状態から遠ざかる。Googleの記事「SRE at Google: Reliable releases and rollbacks」をもとに、出す前に戻し方を決めておくこと、戻し方を問題のないときに試すこと、戻せない変更を分けて出すことを、業務システムの変更管理に置き換えて整理します。">
+  <meta name="publication-id" content="69a73f46816251a8c3ec">
+  <title>本番への変更は戻し方を先に書いてから入れる | 公開ナレッジブログ</title>
+  <!-- blog-site-meta:start -->
+  <meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; base-uri &#39;none&#39;; object-src &#39;none&#39;; form-action &#39;none&#39;; img-src &#39;self&#39; data:; style-src &#39;self&#39; &#39;unsafe-inline&#39;; script-src &#39;self&#39;; connect-src &#39;self&#39;; upgrade-insecure-requests">
+  <link rel="canonical" href="https://shanpianeai-ship-it.github.io/tech-trend-archive-site/knowledge/articles/2026-12-03-ERP%E9%81%8B%E7%94%A8-%E6%9C%AC%E7%95%AA%E3%81%B8%E3%81%AE%E5%A4%89%E6%9B%B4%E3%81%AF%E6%88%BB%E3%81%97%E6%96%B9%E3%82%92%E5%85%88%E3%81%AB%E6%9B%B8%E3%81%84%E3%81%A6%E3%81%8B%E3%82%89%E5%85%A5%E3%82%8C%E3%82%8B-69a73f4681.html">
+  <link rel="alternate" type="application/rss+xml" title="海外技術情報アーカイブ RSS" href="https://shanpianeai-ship-it.github.io/tech-trend-archive-site/feed.xml">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="海外技術情報アーカイブ">
+  <meta property="og:title" content="本番への変更は戻し方を先に書いてから入れる">
+  <meta property="og:description" content="本番への変更で不具合が出たとき、急いで上から直しを重ねると、正常だった状態から遠ざかる。Googleの記事「SRE at Google: Reliable releases and rollbacks」をもとに、出す前に戻し方を決めておくこと、戻し方を問題のないときに試すこと、戻せない変更を分けて出すことを、業務システムの変更管理に置き換えて整理します。">
+  <meta property="og:url" content="https://shanpianeai-ship-it.github.io/tech-trend-archive-site/knowledge/articles/2026-12-03-ERP%E9%81%8B%E7%94%A8-%E6%9C%AC%E7%95%AA%E3%81%B8%E3%81%AE%E5%A4%89%E6%9B%B4%E3%81%AF%E6%88%BB%E3%81%97%E6%96%B9%E3%82%92%E5%85%88%E3%81%AB%E6%9B%B8%E3%81%84%E3%81%A6%E3%81%8B%E3%82%89%E5%85%A5%E3%82%8C%E3%82%8B-69a73f4681.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="本番への変更は戻し方を先に書いてから入れる">
+  <meta name="twitter:description" content="本番への変更で不具合が出たとき、急いで上から直しを重ねると、正常だった状態から遠ざかる。Googleの記事「SRE at Google: Reliable releases and rollbacks」をもとに、出す前に戻し方を決めておくこと、戻し方を問題のないときに試すこと、戻せない変更を分けて出すことを、業務システムの変更管理に置き換えて整理します。">
+  <meta property="article:published_time" content="2026-12-03T00:00:00+09:00">
+  <meta property="article:section" content="公開ナレッジ">
+  <!-- blog-site-meta:end -->
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-brand">
+      <a class="site-title" href="../../index.html">海外技術情報アーカイブ</a>
+      <span class="site-subtitle">AI / SAP / Security / ERP operations</span>
+    </div>
+    <nav class="site-nav" aria-label="主要ナビゲーション">
+      <a href="../../index.html">海外技術情報</a>
+      <a href="../../interests/index.html">興味レポート</a>
+      <a href="../../knowledge/index.html" aria-current="page">公開ナレッジ</a>
+      <a href="../../start/index.html">はじめての方へ</a>
+    </nav>
+  </header>
+  <main>
+    <article class="article" data-publication-id="69a73f46816251a8c3ec">
+      <nav class="back" aria-label="パンくず"><a href="../../knowledge/index.html">← 記事一覧へ</a></nav>
+      <div class="meta-row"><span>2026-12-03</span><span>ERP運用</span></div>
+      <h1>本番への変更は戻し方を先に書いてから入れる</h1>
+      <aside class="summary-box"><span>Summary</span><p>本番への変更で不具合が出たとき、急いで上から直しを重ねると、正常だった状態から遠ざかる。Googleの記事「SRE at Google: Reliable releases and rollbacks」をもとに、出す前に戻し方を決めておくこと、戻し方を問題のないときに試すこと、戻せない変更を分けて出すことを、業務システムの変更管理に置き換えて整理します。</p></aside>
+<h3>「直せばいい」で入れた変更が、戻せなくなる</h3>
+<p>月末の前に入れた修正で、請求書の金額が一部ずれた。すぐに元へ戻そうとしたが、修正と一緒に変えたデータの持ち方は戻せず、正しい状態に直すまでに丸一日かかった（架空の例）。本番への変更は、入れる前の段階で、戻し方まで決めておきたい。</p>
+<h3>リリースは、戻す前提で出す</h3>
+<p>Google Cloudのブログ記事「SRE at Google: Reliable releases and rollbacks」（2017年）は、新しいリリースには不具合が含まれるものと考え、問題が見つかったらまず戻し、原因を調べるのはその後にする、という考え方を紹介している。急いで上から直しを重ねると、作業の間違いが増え、正常に動いていた状態から遠ざかる、とも書いている。</p>
+<p>記事は、出す前に「このリリースで深刻な不具合が見つかったら、どうするか」を考えておくよう勧めている。戻す作業は、簡単で危なくないと信じられていなければ、いざというときに使われない。</p>
+<h3>戻し方は、問題のないときに試す</h3>
+<p>同じ記事は、しばらく戻していないなら、問題がなくても一度戻してみて、版の食い違いや自動化の落とし穴を探すことを勧めている。戻し方が壊れていると障害の最中に分かるのでは遅い、という考え方だ。</p>
+<p>業務システムなら、検証環境で、戻す手順を一度実際に通しておく。手順書に書いてあることと、実際にかかる時間や必要な権限が合っているかは、通してみないと分からない。</p>
+<h3>戻せない変更は、分けて出す</h3>
+<p>記事は、プログラムとデータベースの形を同時に変えると、プログラムだけを戻したときに、古いプログラムが新しい形を扱えない危険があると指摘する。そのうえで、①新しい形も扱えるだけの版を先に出す、②データベースの形を変える、③新しい形を使う機能を出す、と分けて進める手順を示している。どの段階でも、プログラムだけを戻せるようにするためだ。</p>
+<p>業務システムでも、プログラムの差し替えは戻せても、データの変換や設定の書き換えは戻しにくいことが多い。変更を「戻せるもの」と「戻せないもの」に分け、戻せないものは別の日に、手順を分けて出すと、戻すときの判断が単純になる。</p>
+<h3>変更の申請に、3行を足す</h3>
+<ul>
+<li>戻すときに、何をどの順番でするか</li>
+<li>戻せないものは何か（データの変換、外部への送信など）</li>
+<li>戻すと決める条件と、決める人</li>
+</ul>
+<p>この3行が書けない変更は、入れる準備がまだ終わっていない。書いてから入れる、を手順の一部にしておきたい。</p>
+      <section class="source-box"><h2>参照元</h2><ul><li><a href="https://cloud.google.com/blog/products/gcp/reliable-releases-and-rollbacks-cre-life-lessons/" rel="noopener noreferrer">cloud.google.com（SRE at Google: Reliable releases and rollbacks）</a></li></ul></section>
+      
+    </article>
+  </main>
+  <footer class="site-footer">
+    <p>AI、SAP・ERP、セキュリティ、業務システム運用の公開技術ノートです。</p>
+    <p><a href="../../start/index.html">このブログの読み方</a> · <a href="../../feed.xml">RSS</a></p>
+  </footer>
+</body>
+</html>
